@@ -2,6 +2,7 @@
 
 use crate::models::genres::*;
 use crate::app::music_app::MusicApp;
+use crate::controller::shared::grid;
 use crate::models::app::Msg;
 use crate::models::app::Route;
 use crate::models::app::Section;
@@ -49,8 +50,10 @@ impl MusicApp {
             }
             GenresMsg::Scrolled(geometry) => {
                 let (len, export) = (self.genres_visible().len(), self.export);
+                let columns = grid::columns(self.views.view_mode, geometry.width, grid::GENRES);
                 let Some(page) = self.views.genres.as_mut() else { return false };
-                return page.window.scrolled(geometry, len, export);
+                let realigned = page.window.set_columns(columns);
+                return page.window.scrolled(geometry, len, export) || realigned;
             }
             GenresMsg::Letter(l) => {
                 let Some(i) = self.genres_visible().iter().position(|g| sort_letter(&g.name) == l) else { return false };

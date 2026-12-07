@@ -3,6 +3,7 @@
 use crate::models::artists::*;
 use std::time::Duration;
 use crate::app::music_app::MusicApp;
+use crate::controller::shared::grid;
 use crate::models::app::Msg;
 use crate::commands::library::composer_command;
 use crate::models::shared::ListWindow;
@@ -66,8 +67,10 @@ impl MusicApp {
         }
         if let ArtistsMsg::Scrolled(geometry) = msg {
             let len = self.artists_filtered().len();
+            let columns = grid::columns(self.views.view_mode, geometry.width, grid::ARTISTS);
             let Some(page) = self.views.artists.as_mut() else { return false };
-            return page.window.scrolled(geometry, len, export);
+            let realigned = page.window.set_columns(columns);
+            return page.window.scrolled(geometry, len, export) || realigned;
         }
         let letter_index = match &msg {
             ArtistsMsg::Letter(l) => self.artists_filtered().iter().position(|e| e.letter == l),

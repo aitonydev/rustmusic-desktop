@@ -4,6 +4,7 @@ use crate::models::albums::*;
 use crate::models::app::Msg;
 use std::time::Duration;
 use crate::app::music_app::MusicApp;
+use crate::controller::shared::grid;
 use crate::models::app::Menu;
 
 impl MusicApp {
@@ -58,8 +59,10 @@ impl MusicApp {
         }
         if let AlbumsMsg::Scrolled(geometry) = msg {
             let len = self.albums_filtered().len();
+            let columns = grid::columns(self.views.view_mode, geometry.width, grid::ALBUMS);
             let Some(page) = self.views.albums.as_mut() else { return false };
-            return page.window.scrolled(geometry, len, export);
+            let realigned = page.window.set_columns(columns);
+            return page.window.scrolled(geometry, len, export) || realigned;
         }
         let letter_index = match &msg {
             AlbumsMsg::Letter(l) => self.albums_filtered().iter().position(|(_, x)| x == l),
