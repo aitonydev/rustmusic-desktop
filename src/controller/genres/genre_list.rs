@@ -47,10 +47,10 @@ impl MusicApp {
                 }
                 return self.handle(Msg::Go(Route::Library(Section::Albums)));
             }
-            GenresMsg::Scrolled(offset, max) => {
+            GenresMsg::Scrolled(geometry) => {
                 let (len, export) = (self.genres_visible().len(), self.export);
                 let Some(page) = self.views.genres.as_mut() else { return false };
-                return page.window.scrolled(offset, max, len, export);
+                return page.window.scrolled(geometry, len, export);
             }
             GenresMsg::Letter(l) => {
                 let Some(i) = self.genres_visible().iter().position(|g| sort_letter(&g.name) == l) else { return false };

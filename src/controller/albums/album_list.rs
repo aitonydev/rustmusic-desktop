@@ -56,10 +56,10 @@ impl MusicApp {
             }
             _ => {}
         }
-        if let AlbumsMsg::Scrolled(offset, max) = msg {
+        if let AlbumsMsg::Scrolled(geometry) = msg {
             let len = self.albums_filtered().len();
             let Some(page) = self.views.albums.as_mut() else { return false };
-            return page.window.scrolled(offset, max, len, export);
+            return page.window.scrolled(geometry, len, export);
         }
         let letter_index = match &msg {
             AlbumsMsg::Letter(l) => self.albums_filtered().iter().position(|(_, x)| x == l),

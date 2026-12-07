@@ -14,5 +14,5 @@ pub enum FoldersMsg {
     Sort(&'static str),
     Covers,
     /// Défilement de la liste : décalage et décalage maximal (fenêtre qui glisse).
-    Scrolled(f32, f32),
+    Scrolled(crate::models::shared::CarouselGeometry),
 }

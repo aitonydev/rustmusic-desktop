@@ -12,7 +12,7 @@ pub enum ShowMsg {
     Order,
     Filter(bool),
     /// Défilement de la fiche : décalage et décalage maximal (fenêtre qui glisse).
-    Scrolled(f32, f32),
+    Scrolled(crate::models::shared::CarouselGeometry),
     Description,
     Expand(i64),
     TogglePlayed(i64),

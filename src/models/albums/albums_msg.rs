@@ -14,7 +14,7 @@ pub enum AlbumsMsg {
     View(ViewMode),
     Letter(String),
     /// Défilement de la grille : décalage et décalage maximal (fenêtre qui glisse).
-    Scrolled(f32, f32),
+    Scrolled(crate::models::shared::CarouselGeometry),
     SearchSettled(u64),
     /// Lecture de l'album (bouton de la carte).
     Play(String),

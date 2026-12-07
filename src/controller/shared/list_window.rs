@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 use crate::app::music_app::MusicApp;
-use crate::models::shared::ListWindow;
+use crate::models::shared::{CarouselGeometry, ListWindow};
 
 /// Éléments ajoutés quand on approche du bas, ou rendus quand on remonte.
 pub(crate) const SLICE: usize = 48;
@@ -20,6 +20,10 @@ pub(crate) const NEAR: f32 = 600.;
 
 /// Capacité des listes de cartes : au-delà, les passes sur tout l'arbre coûtent une image.
 pub(crate) const CARDS: usize = 96;
+
+/// Capacité maximale d'une fenêtre qui s'agrandit pour tenir une grande vue (`fit`) : quatre
+/// fois celle des cartes, pour que le coût d'une image reste borné.
+pub(crate) const CEILING: usize = 4 * CARDS;
 
 impl Default for ListWindow {
     fn default() -> Self {
@@ -93,8 +97,11 @@ impl ListWindow {
         self.view += 1;
     }
 
-    /// Défilement de la zone (`offset` sur `max`) : la tranche voisine à l'approche d'un bord.
-    pub(crate) fn scrolled(&mut self, offset: f32, max: f32, len: usize, at_once: bool) -> bool {
+    /// Défilement de la zone : la tranche voisine à l'approche d'un bord, après avoir
+    /// agrandi la fenêtre pour qu'elle tienne la vue (`fit`).
+    pub(crate) fn scrolled(&mut self, geometry: CarouselGeometry, len: usize, at_once: bool) -> bool {
+        self.fit(geometry, len);
+        let CarouselGeometry { offset, max, .. } = geometry;
         if max - offset < NEAR && self.end < len {
             return self.more(len, at_once);
         }
@@ -102,6 +109,31 @@ impl ListWindow {
             return self.previous();
         }
         false
+    }
+
+    /// Agrandit la capacité pour qu'une tranche, la vue et les deux zones d'approche (`NEAR`)
+    /// tiennent dans la fenêtre : `capacité ≥ SLICE + (vue + 2 × NEAR) / hauteur d'un élément`.
+    ///
+    /// Une tranche qui part en haut ramène le décalage de sa hauteur (l'ancrage du défilement
+    /// garde l'élément regardé en place) ; une tranche rendue le relève d'autant. Sous cette
+    /// capacité, la tranche déplacée fait passer d'une zone d'approche dans l'autre : après
+    /// une tranche rendue en haut, le bas est proche et la tranche suivante la reprend,
+    /// l'utilisateur tourne en rond au lieu de remonter. Au-dessus, le décalage retombe hors
+    /// de la zone d'où il vient.
+    ///
+    /// La hauteur d'un élément est l'étendue mesurée divisée par les éléments bâtis ; un pas
+    /// de marge couvre ce que l'étendue compte en plus (marges de la liste). La capacité ne
+    /// fait que croître, jamais d'aller-retour, jusqu'à `CEILING`.
+    fn fit(&mut self, geometry: CarouselGeometry, len: usize) {
+        let built = self.range(len).len();
+        let measured = |length: f32| length.is_finite() && length > 0.;
+        if built == 0 || !measured(geometry.extent) || !measured(geometry.viewport) {
+            return;
+        }
+        let item = geometry.extent / built as f32;
+        // Un `as` de flottant vers entier sature : une vue démesurée donne `CEILING`.
+        let in_view = ((geometry.viewport + 2. * NEAR) / item).ceil() as usize;
+        self.capacity = self.capacity.max(in_view.saturating_add(SLICE + STEP).min(CEILING));
     }
 
     /// Les éléments à bâtir d'une liste de `len` éléments. Une liste devenue plus courte
