@@ -65,9 +65,9 @@ dependencies = [
 
 [[package]]
 name = "android_system_properties"
-version = "0.1.7"
+version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "204ddd8b860c1ff4b89d3cef1d23180caa4d0c34d34c9c2b009bc441ffb94d0f"
+checksum = "ae221649c9976a6f6c56ae1facf410f3ddb33cc661c4b7b61020a912d4237fbc"
 dependencies = [
  "libc",
 ]
@@ -1945,7 +1945,9 @@ dependencies = [
 
 [[package]]
 name = "karbon-ui"
-version = "0.3.38"
+version = "0.3.39"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "02896acf0f37cdf72b805ef59515c00a0fddea48e6ee08ba69bad52fc4c7e6cb"
 dependencies = [
  "block2",
  "karbon-ui-macros",
@@ -1968,11 +1970,15 @@ dependencies = [
 
 [[package]]
 name = "karbon-ui-macros"
-version = "0.3.38"
+version = "0.3.39"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "daa3cb7f30c0fc0418302ce6ca8b41a799c0055573b434da5cb7ced2ccfaeb9c"
 
 [[package]]
 name = "karbon-updater"
-version = "0.3.38"
+version = "0.3.39"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8119695d6a7d2956071ce9880c9c47ce216eddd6d7c776537d099173b5354c55"
 dependencies = [
  "minisign-verify",
  "ureq",
@@ -4191,7 +4197,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
